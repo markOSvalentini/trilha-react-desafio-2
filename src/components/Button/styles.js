@@ -1,19 +1,33 @@
 import styled from "styled-components";
 
 export const ButtonContainer = styled.button`
+    flex: 1 0 140px;
+    height: 52px;
 
     background-color: #FAFAFA;
-    border: 1px solid #FAFAFA;
-    border-radius: 20px;
+    color: #22272E;
+    border: 0;
+    border-radius: 26px;
 
-    height: 62px;
-    width: 80%;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
 
-    margin: 20px;
-
-    &: hover {
-        background-color: #FAFAFA40;
-        cursor: pointer;
+    &:hover {
+        background-color: #CDD9E5;
     }
 
+    &:focus-visible {
+        outline: 2px solid #6CB6FF;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    @media (min-width: 480px) {
+        flex-grow: 0;
+    }
 `

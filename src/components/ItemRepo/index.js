@@ -9,12 +9,23 @@ function ItemRepo({repo, handleRemoveRepo}) {
   }
 
   return (
-    <ItemContainer onClick={handleRemove}>
-        <h3>{repo.name}</h3>
-        <p>{repo.full_name}</p>
-        <a href={repo.html_url} rel="noreferrer" target="_blank">Ver repositório</a><br />
-        <a href="#"  rel="noreferrer" className="remover">Remover</a>
-        <hr />
+    <ItemContainer>
+        <header>
+          <img src={repo.owner?.avatar_url} width={48} height={48} alt=""/>
+          <div>
+            <h2>{repo.name}</h2>
+            <p>{repo.full_name}</p>
+          </div>
+        </header>
+        {repo.description && <p>{repo.description}</p>}
+        <p>
+          {repo.language && <span>{repo.language}</span>}
+          <span>★ {(repo.stargazers_count ?? 0).toLocaleString('pt-BR')} estrelas</span>
+        </p>
+        <footer>
+          <a href={repo.html_url} rel="noreferrer" target="_blank">Ver repositório</a>
+          <button type="button" onClick={handleRemove} aria-label={`Remover ${repo.full_name}`}>Remover</button>
+        </footer>
     </ItemContainer>
   )
 }

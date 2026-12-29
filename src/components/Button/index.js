@@ -2,10 +2,10 @@ import React from 'react'
 
 import { ButtonContainer } from './styles';
 
-function Button({onClick}) {
+function Button({ children, ...props }) {
   return (
-    <ButtonContainer onClick={onClick}>
-       Buscar
+    <ButtonContainer type="submit" {...props}>
+      {children}
     </ButtonContainer>
   )
 }

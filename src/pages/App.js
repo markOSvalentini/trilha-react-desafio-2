@@ -6,46 +6,85 @@ import Button from '../components/Button';
 import ItemRepo from '../components/ItemRepo';
 import { api } from '../services/api';
 
-import { Container } from './styles';
+import { Container, Form, Message, Empty, List } from './styles';
 
 function App() {
 
   const [currentRepo, setCurrentRepo] = useState('');
   const [repos, setRepos] = useState([]);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
 
-  const handleSearchRepo = async () => {
+  const handleSearchRepo = async (event) => {
+    event.preventDefault();
 
-    const {data} = await api.get(`repos/${currentRepo}`)
+    const repoName = currentRepo
+      .trim()
+      .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '')
+      .replace(/(\.git)?\/*$/, '');
 
-    if(data.id){
+    if (!/^[^/\s]+\/[^/\s]+$/.test(repoName)) {
+      setError('Digite no formato dono/nome, por exemplo facebook/react.');
+      return;
+    }
 
-      const isExist = repos.find(repo => repo.id === data.id);
+    setError('');
+    setIsLoading(true);
 
-      if(!isExist){
-        setRepos(prev => [...prev, data]);
-        setCurrentRepo('')
-        return
+    try {
+      const { data } = await api.get(`repos/${repoName}`);
+
+      if (repos.some(repo => repo.id === data.id)) {
+        setError('Esse repositório já está na lista.');
+        return;
       }
 
+      setRepos(prev => [data, ...prev]);
+      setCurrentRepo('');
+    } catch (err) {
+      setError(err.response?.status === 404
+        ? 'Repositório não encontrado.'
+        : 'Não foi possível buscar agora. Tente novamente em instantes.');
+    } finally {
+      setIsLoading(false);
     }
-    alert('Repositório não encontrado')
+  }
 
+  const handleChange = (event) => {
+    setCurrentRepo(event.target.value);
+    setError('');
   }
 
   const handleRemoveRepo = (id) => {
-    console.log('Removendo registro', id);
-
-    // utilizar filter.
+    setRepos(prev => prev.filter(repo => repo.id !== id));
   }
 
 
   return (
     <Container>
-      <img src={gitLogo} width={72} height={72} alt="github logo"/>
-      <Input value={currentRepo} onChange={(e) => setCurrentRepo(e.target.value)} />
-      <Button onClick={handleSearchRepo}/>
-      {repos.map(repo => <ItemRepo handleRemoveRepo={handleRemoveRepo} repo={repo}/>)}
+      <img src={gitLogo} width={72} height={72} alt=""/>
+      <h1>GitHub Wiki</h1>
+      <Form onSubmit={handleSearchRepo}>
+        <Input
+          value={currentRepo}
+          onChange={handleChange}
+          placeholder="dono/nome, ex.: facebook/react"
+          aria-label="Repositório"
+          aria-invalid={Boolean(error)}
+          autoFocus
+          spellCheck={false}
+          autoCapitalize="none"
+        />
+        <Button disabled={isLoading}>{isLoading ? 'Buscando…' : 'Buscar'}</Button>
+      </Form>
+      <Message role="alert">{error}</Message>
+      {repos.length === 0
+        ? <Empty>Sua lista está vazia. Busque um repositório para começar.</Empty>
+        : <List>
+            {repos.map(repo => <ItemRepo key={repo.id} handleRemoveRepo={handleRemoveRepo} repo={repo}/>)}
+          </List>
+      }
     </Container>
   );
 }

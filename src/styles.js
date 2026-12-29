@@ -2,14 +2,17 @@ import  { createGlobalStyle } from 'styled-components';
 
 export default createGlobalStyle`
 
-    *, body{
+    *, *::before, *::after {
         margin: 0;
         padding: 0;
+        box-sizing: border-box;
     }
 
     body {
         background-color: #22272e;
         color: #FFFFFF;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
     }
 
 `
